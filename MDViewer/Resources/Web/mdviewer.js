@@ -1025,6 +1025,16 @@
             document.documentElement.style.setProperty('--font-size', size + 'px');
         },
 
+        // オフでは指定を外し、mdviewer-base.css の既定の幅に戻す。
+        setContentWidth: function (fitsWindow) {
+            const style = document.documentElement.style;
+            if (fitsWindow) {
+                style.setProperty('--content-max-width', 'none');
+            } else {
+                style.removeProperty('--content-max-width');
+            }
+        },
+
         // 次の setContent から効く。描画し直すのは Swift 側。
         setMathOptions: function (options) {
             mathBracketDelimiters = options.bracketDelimiters === true;

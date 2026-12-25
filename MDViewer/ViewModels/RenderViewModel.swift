@@ -40,13 +40,15 @@ final class RenderViewModel: ObservableObject {
     private var pendingSearch: Task<Void, Never>?
     private(set) var pendingSearchQuery: String?
 
-    /// テーマ・文字サイズ・PDF の用紙サイズ・数式の区切りの保存先。テストでは使い捨ての保存先を渡し、
+    /// テーマ・文字サイズ・PDF の用紙サイズ・数式の区切り・本文の幅の保存先。テストでは使い捨ての保存先を渡し、
     /// 利用者の設定（テストホストは本番と同じバンドルID）を書き換えないようにする。
     private let settings: UserDefaults
     private static let fontSizeKey = "fontSize"
     private static let pdfPageSizeKey = "pdfPageSize"
     /// \(...\) と \[...\] を数式として扱うか（#31）。既定はオフ
     static let mathBracketDelimitersKey = "mathBracketDelimiters"
+    /// 本文の幅の上限を外してウィンドウに合わせるか（#39）。既定はオフ
+    static let fitContentToWindowKey = "fitContentToWindow"
 
     weak var webView: WKWebView?
     weak var schemeHandler: LocalSchemeHandler?
@@ -129,6 +131,13 @@ final class RenderViewModel: ObservableObject {
             .publisher(for: .mathOptionsChanged)
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.mathOptionsDidChange() }
+            .store(in: &cancellables)
+
+        // 設定画面で本文の幅を切り替えたら、開いているウィンドウにもすぐ反映する
+        NotificationCenter.default
+            .publisher(for: .contentWidthChanged)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.applyContentWidth() }
             .store(in: &cancellables)
 
         // 設定画面でテーマを選んだら、開いているウィンドウにもすぐ反映する
@@ -556,10 +565,16 @@ final class RenderViewModel: ObservableObject {
         webView?.evaluateJavaScript(Self.setThemeScript(for: theme), completionHandler: nil)
         webView?.evaluateJavaScript("MDViewer.setFontSize(\(Int(fontSize)))", completionHandler: nil)
         applyFonts()
+        applyContentWidth()
     }
 
     func applyFonts() {
         webView?.evaluateJavaScript(PreviewFont.setFontsScript(), completionHandler: nil)
+    }
+
+    func applyContentWidth() {
+        let fitsWindow = settings.bool(forKey: Self.fitContentToWindowKey)
+        webView?.evaluateJavaScript("MDViewer.setContentWidth(\(fitsWindow))", completionHandler: nil)
     }
 
     var mathBracketDelimiters: Bool {

@@ -925,6 +925,66 @@ final class RenderViewModelTests: XCTestCase {
         )
     }
 
+    // MARK: - 本文の幅（#39）
+
+    private func contentWidthScripts(_ recorder: ScriptRecordingWebView) -> [String] {
+        recorder.scripts.filter { $0.contains("setContentWidth") }
+    }
+
+    /// 新しいウィンドウ・再読み込み・クラッシュからの復帰は、どれも rendererDidLoad() を通る
+    func test_rendererDidLoad_noSavedContentWidth_sendsOff() {
+        // Arrange
+        let recorder = ScriptRecordingWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        sut.webView = recorder
+
+        // Act
+        sut.rendererDidLoad()
+
+        // Assert
+        XCTAssertEqual(contentWidthScripts(recorder), ["MDViewer.setContentWidth(false)"])
+    }
+
+    func test_rendererDidLoad_savedFitContentToWindow_sendsOn() {
+        // Arrange
+        defaults.set(true, forKey: RenderViewModel.fitContentToWindowKey)
+        let recorder = ScriptRecordingWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        sut.webView = recorder
+
+        // Act
+        sut.rendererDidLoad()
+
+        // Assert
+        XCTAssertEqual(contentWidthScripts(recorder), ["MDViewer.setContentWidth(true)"])
+    }
+
+    /// 設定の切り替えは、開いているすべてのウィンドウに届く。文書は描画し直さない
+    func test_contentWidthChanged_appliesToAllWindowsWithoutRendering() {
+        // Arrange
+        let other = RenderViewModel(settings: defaults, systemIsDark: false, systemAppearanceChanges: Empty<Bool, Never>().eraseToAnyPublisher())
+        let recorders = [sut!, other].map { vm in
+            let recorder = ScriptRecordingWebView(frame: .zero, configuration: WKWebViewConfiguration())
+            vm.webView = recorder
+            vm.rendererDidLoad()
+            vm.renderMarkdown("# Title")
+            recorder.scripts.removeAll()
+            return recorder
+        }
+
+        for (isOn, script) in [(true, "MDViewer.setContentWidth(true)"), (false, "MDViewer.setContentWidth(false)")] {
+            // Act
+            defaults.set(isOn, forKey: RenderViewModel.fitContentToWindowKey)
+            NotificationCenter.default.post(name: .contentWidthChanged, object: nil)
+
+            // Assert
+            let applied = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in recorders.allSatisfy { $0.scripts == [script] } },
+                object: nil
+            )
+            wait(for: [applied], timeout: 5)
+            recorders.forEach { $0.scripts.removeAll() }
+        }
+    }
+
     // MARK: - 設定画面のテーマ変更（#19）
 
     // MARK: - 設定画面の文字サイズ変更

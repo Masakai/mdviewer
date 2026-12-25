@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- The preview can now use the full width of the window, so wide tables have more room on a large screen. Turn on "Fit Content to Window Width" in Settings > Appearance; it applies to open windows right away. It is off by default, which keeps the maximum width of 860 px. (Thanks to @fadookie, #39)
+
 ## [1.14.0] — 2026-11-08
 
 ### Added

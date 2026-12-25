@@ -6,6 +6,7 @@ struct AppearancePrefsView: View {
     @AppStorage(PreviewFont.bodyKey) private var bodyFont: String = ""
     @AppStorage(PreviewFont.headingKey) private var headingFont: String = ""
     @AppStorage(PreviewFont.codeKey) private var codeFont: String = PreviewFont.defaultCodeFont
+    @AppStorage(RenderViewModel.fitContentToWindowKey) private var fitContentToWindow: Bool = false
 
     private let fontFamilies = NSFontManager.shared.availableFontFamilies.sorted {
         $0.localizedStandardCompare($1) == .orderedAscending
@@ -110,6 +111,13 @@ struct AppearancePrefsView: View {
                     }
                 }
                 .pickerStyle(.menu)
+            }
+
+            Section {
+                Toggle("Fit Content to Window Width", isOn: $fitContentToWindow)
+                    .onChange(of: fitContentToWindow) { _ in
+                        NotificationCenter.default.post(name: .contentWidthChanged, object: nil)
+                    }
             }
         }
         .padding()

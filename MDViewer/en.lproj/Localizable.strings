@@ -68,6 +68,7 @@
 "Heading Font" = "Heading Font";
 "System" = "System";
 "Same as Body" = "Same as Body";
+"Fit Content to Window Width" = "Fit Content to Window Width";
 "Show the welcome window after closing the last document" = "Show the welcome window after closing the last document";
 "When off, MDViewer keeps running without a window. Open files from the File menu or the Dock." = "When off, MDViewer keeps running without a window. Open files from the File menu or the Dock.";
 "Math" = "Math";
