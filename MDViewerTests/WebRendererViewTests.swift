@@ -255,6 +255,22 @@ final class RendererScriptTests: XCTestCase {
         XCTAssertEqual(htmlBackground, "rgba(0, 0, 0, 0)")
     }
 
+    // MARK: 本文の幅（#39）
+
+    func test_setContentWidth_onRemovesLimit_offRestoresDefault() async throws {
+        let maxWidth = "return getComputedStyle(document.getElementById('content')).maxWidth"
+        let initial = try await evaluate(maxWidth) as? String
+        XCTAssertEqual(initial, "860px")
+
+        _ = try await evaluate("MDViewer.setContentWidth(true)")
+        let fitted = try await evaluate(maxWidth) as? String
+        XCTAssertEqual(fitted, "none")
+
+        _ = try await evaluate("MDViewer.setContentWidth(false)")
+        let restored = try await evaluate(maxWidth) as? String
+        XCTAssertEqual(restored, "860px")
+    }
+
     // MARK: Diagrams reported with renderComplete
 
     private func renderCompleteHasDiagrams(after markdown: String) async throws -> Bool? {
