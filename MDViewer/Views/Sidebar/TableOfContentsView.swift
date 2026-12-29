@@ -36,6 +36,9 @@ struct TableOfContentsView: View {
                 .padding(.vertical, 2)
             }
             .listStyle(.sidebar)
+            // 常時表示のスクロールバーは行の幅を狭める。見出しの折り返しで目次の高さが変わり、
+            // バーの有無と折り返しが互いを変え続けて AppKit の例外で落ちるので、バーを出さない（#40）
+            .scrollIndicators(.never)
         }
     }
 

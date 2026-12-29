@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Changing the size of the window or the sidebar could crash the app when macOS always shows scroll bars and the table of contents was about as tall as the window. The table of contents no longer shows a scroll bar; it still scrolls as before. (Thanks to @dcbw, #40)
+
 ## [1.15.0] — 2026-12-25
 
 ### Added
